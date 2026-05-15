@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexuspm_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nexuspm
+      POSTGRES_USER: nexuspm_user
+      POSTGRES_PASSWORD: nexuspm_pass
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexuspm_user -d nexuspm']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+      target: production
+    container_name: nexuspm_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: nexuspm
+      DB_USER: nexuspm_user
+      DB_PASS: nexuspm_pass
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production-env}
+      JWT_EXPIRES_IN: 7d
+      PORT: 3000
+      FRONTEND_URL: http://localhost
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      target: production
+    container_name: nexuspm_web
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

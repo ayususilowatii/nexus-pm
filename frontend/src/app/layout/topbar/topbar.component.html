@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar__left">
+    <span class="topbar__breadcrumb">
+      <i class="pi pi-circle-fill text-blue-400" style="font-size:8px"></i>
+    </span>
+  </div>
+
+  <div class="topbar__right">
+    <button
+      pButton
+      icon="pi pi-bell"
+      class="p-button-text p-button-rounded topbar__icon-btn"
+      [badge]="'3'"
+      badgeClass="p-badge-danger"
+    ></button>
+
+    <div class="topbar__divider"></div>
+
+    <div class="topbar__user" (click)="userMenu.toggle($event)">
+      <div class="topbar__avatar">{{ initials }}</div>
+      <div class="topbar__user-info">
+        <span class="topbar__user-name">
+          {{ auth.currentUser()?.firstName }} {{ auth.currentUser()?.lastName }}
+        </span>
+        <span class="topbar__user-role">{{ auth.currentUser()?.role | titlecase }}</span>
+      </div>
+      <i class="pi pi-chevron-down topbar__chevron"></i>
+    </div>
+
+    <p-menu #userMenu [model]="userMenuItems" [popup]="true" appendTo="body" />
+  </div>
+</header>

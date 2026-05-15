@@ -1,0 +1,84 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1>All Tasks</h1>
+      <p>{{ tasks().length }} tasks across all projects</p>
+    </div>
+    <div class="flex gap-2">
+      <a pButton label="Board View" icon="pi pi-th-large" class="p-button-outlined p-button-sm" routerLink="/tasks"></a>
+      <a pButton label="New Task" icon="pi pi-plus" class="p-button-sm" routerLink="/tasks"></a>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <p-table
+      [value]="tasks()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="15"
+      [rowsPerPageOptions]="[15, 30, 50]"
+      [globalFilterFields]="['title', 'status', 'priority', 'type']"
+      styleClass="p-datatable-sm"
+      dataKey="id"
+    >
+      <ng-template pTemplate="caption">
+        <div class="flex gap-2 align-items-center">
+          <span class="p-input-icon-left" style="flex:1">
+            <i class="pi pi-search"></i>
+            <input pInputText placeholder="Search tasks…" [(ngModel)]="globalFilter"
+              (input)="dt.filterGlobal(globalFilter, 'contains')" #dt style="width:100%" />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="title">Task <p-sortIcon field="title" /></th>
+          <th>Project</th>
+          <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+          <th pSortableColumn="priority">Priority <p-sortIcon field="priority" /></th>
+          <th>Type</th>
+          <th>Assignee</th>
+          <th pSortableColumn="dueDate">Due Date <p-sortIcon field="dueDate" /></th>
+          <th>Hours</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-task>
+        <tr>
+          <td>
+            <span style="font-size:13px;font-weight:500;color:#e2e8f0">{{ task.title }}</span>
+          </td>
+          <td style="font-size:12px;color:#94a3b8">{{ task.project?.name ?? '—' }}</td>
+          <td><span [class]="getStatusClass(task.status)">{{ task.status.replace('_',' ') | titlecase }}</span></td>
+          <td><span [class]="getPriorityClass(task.priority)">{{ task.priority | titlecase }}</span></td>
+          <td>
+            <span class="flex align-items-center gap-1" style="font-size:12px;color:#64748b">
+              <i [class]="getTypeIcon(task.type)"></i>
+              {{ task.type | titlecase }}
+            </span>
+          </td>
+          <td style="font-size:12px;color:#94a3b8">
+            {{ task.assignee ? (task.assignee.firstName + ' ' + task.assignee.lastName) : '—' }}
+          </td>
+          <td style="font-size:12px;color:#94a3b8">
+            {{ task.dueDate ? (task.dueDate | date:'MMM d, y') : '—' }}
+          </td>
+          <td style="font-size:12px;color:#64748b">
+            {{ task.loggedHours | number:'1.0-1' }}
+            @if (task.estimatedHours) { / {{ task.estimatedHours }}h }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="text-center text-muted" style="padding:3rem">
+            <i class="pi pi-check-square" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+            No tasks found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

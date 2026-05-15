@@ -1,0 +1,185 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1>Projects</h1>
+      <p>{{ projects().length }} project{{ projects().length !== 1 ? 's' : '' }} in your portfolio</p>
+    </div>
+    @if (auth.isManager()) {
+      <button pButton label="New Project" icon="pi pi-plus" (click)="openCreate()"></button>
+    }
+  </div>
+
+  <div class="section-card">
+    <p-table
+      [value]="projects()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [globalFilterFields]="['name', 'description', 'status', 'priority']"
+      styleClass="p-datatable-sm p-datatable-striped"
+      dataKey="id"
+      (onRowClick)="goToDetail($event.data)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="flex justify-content-between align-items-center">
+          <span class="p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input pInputText placeholder="Search projects…" [(ngModel)]="globalFilter"
+              (input)="dt.filterGlobal(globalFilter, 'contains')" #dt />
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="name">Project <p-sortIcon field="name" /></th>
+          <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+          <th pSortableColumn="priority">Priority <p-sortIcon field="priority" /></th>
+          <th>Manager</th>
+          <th pSortableColumn="progress">Progress <p-sortIcon field="progress" /></th>
+          <th style="width:100px">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-project>
+        <tr style="cursor:pointer" (click)="goToDetail(project)">
+          <td>
+            <div class="flex align-items-center gap-2">
+              <span class="project-dot" [style.background]="project.colorTag || '#3b82f6'"></span>
+              <div>
+                <div style="font-weight:600;color:#e2e8f0;font-size:13px">{{ project.name }}</div>
+                <small class="text-muted">{{ project.description | slice:0:60 }}{{ (project.description?.length ?? 0) > 60 ? '…' : '' }}</small>
+              </div>
+            </div>
+          </td>
+          <td><span [class]="getStatusClass(project.status)">{{ project.status.replace('_', ' ') | titlecase }}</span></td>
+          <td><span [class]="getPriorityClass(project.priority)">{{ project.priority | titlecase }}</span></td>
+          <td style="font-size:13px;color:#cbd5e1">
+            {{ project.manager?.firstName }} {{ project.manager?.lastName }}
+          </td>
+          <td>
+            <div class="flex align-items-center gap-2">
+              <p-progressBar [value]="project.progress" [showValue]="false" style="flex:1;height:6px" />
+              <small style="font-size:11px;color:#64748b;width:32px">{{ project.progress }}%</small>
+            </div>
+          </td>
+          <td (click)="$event.stopPropagation()">
+            @if (auth.isManager()) {
+              <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm p-button-rounded"
+                pTooltip="Edit" tooltipPosition="top" (click)="openEdit(project, $event)"></button>
+              <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-rounded p-button-danger"
+                pTooltip="Delete" tooltipPosition="top" (click)="confirmDelete(project, $event)"></button>
+            }
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center" style="padding:3rem;color:#475569">
+            <i class="pi pi-briefcase" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+            No projects found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<!-- Create / Edit Dialog -->
+<p-dialog
+  [(visible)]="dialogVisible"
+  [header]="editingId() ? 'Edit Project' : 'New Project'"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-grid">
+      <div class="form-field form-field--full">
+        <label>Project Name *</label>
+        <input pInputText formControlName="name" placeholder="e.g. Platform Migration Q3" class="w-full" />
+      </div>
+
+      <div class="form-field form-field--full">
+        <label>Description</label>
+        <textarea pInputText formControlName="description" rows="2"
+          placeholder="Brief project overview…" class="w-full" style="resize:vertical"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>Status</label>
+        <p-dropdown formControlName="status" [options]="statusOptions" optionLabel="label"
+          optionValue="value" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Priority</label>
+        <p-dropdown formControlName="priority" [options]="priorityOptions" optionLabel="label"
+          optionValue="value" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Start Date</label>
+        <input pInputText type="date" formControlName="startDate" class="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>End Date</label>
+        <input pInputText type="date" formControlName="endDate" class="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Budget (USD)</label>
+        <input pInputText type="number" formControlName="budget" placeholder="0" class="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Manager</label>
+        <p-dropdown formControlName="managerId" [options]="users()"
+          optionLabel="firstName" optionValue="id"
+          placeholder="Select manager" [showClear]="true" styleClass="w-full" />
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel" class="p-button-text" (click)="dialogVisible.set(false)"></button>
+    <button pButton [label]="editingId() ? 'Update' : 'Create'" icon="pi pi-check"
+      [loading]="saving()" (click)="save()"></button>
+  </ng-template>
+</p-dialog>
+
+<p-confirmDialog />
+
+<style>
+  .project-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    &--full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

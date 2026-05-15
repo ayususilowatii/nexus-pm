@@ -1,0 +1,254 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1>Task Board</h1>
+      <p>{{ tasks().length }} tasks across {{ columns.length }} stages</p>
+    </div>
+    <div class="flex gap-2">
+      <a pButton label="List View" icon="pi pi-list" class="p-button-outlined p-button-sm" routerLink="/tasks/list"></a>
+      <button pButton label="New Task" icon="pi pi-plus" class="p-button-sm" (click)="openCreate()"></button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="board-skeleton">
+      @for (_ of [1,2,3,4,5]; track $index) {
+        <p-skeleton height="400px" borderRadius="10px" />
+      }
+    </div>
+  } @else {
+    <div class="board">
+      @for (col of columns; track col.status) {
+        <div
+          class="kanban-column"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, col.status)"
+        >
+          <div class="kanban-column__header">
+            <div class="flex align-items-center gap-2">
+              <span class="col-dot" [style.background]="col.accent"></span>
+              {{ col.label }}
+            </div>
+            <span class="col-count">{{ tasksForColumn(col.status).length }}</span>
+          </div>
+
+          <div class="kanban-column__body">
+            @for (task of tasksForColumn(col.status); track task.id) {
+              <div
+                class="kanban-card"
+                draggable="true"
+                (dragstart)="onDragStart(task)"
+                (dragend)="onDragEnd()"
+              >
+                <div class="kanban-card__type">
+                  <i [class]="getTypeIcon(task.type)" style="font-size:11px"></i>
+                  <span>{{ task.type | titlecase }}</span>
+                </div>
+
+                <p class="kanban-card__title">{{ task.title }}</p>
+
+                <div class="kanban-card__meta">
+                  <span [class]="getPriorityClass(task.priority)">{{ task.priority | titlecase }}</span>
+
+                  @if (task.assignee) {
+                    <div class="kanban-card__assignee" [pTooltip]="task.assignee.firstName + ' ' + task.assignee.lastName" tooltipPosition="top">
+                      {{ task.assignee.firstName[0] }}{{ task.assignee.lastName[0] }}
+                    </div>
+                  }
+                </div>
+
+                @if (task.dueDate) {
+                  <div class="kanban-card__due">
+                    <i class="pi pi-calendar"></i>
+                    {{ task.dueDate | date:'MMM d' }}
+                  </div>
+                }
+              </div>
+            }
+
+            @if (tasksForColumn(col.status).length === 0) {
+              <div class="kanban-column__empty">Drop tasks here</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- New Task Dialog -->
+<p-dialog
+  [(visible)]="dialogVisible"
+  header="New Task"
+  [modal]="true"
+  [style]="{ width: '540px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="form-grid">
+      <div class="form-field form-field--full">
+        <label>Title *</label>
+        <input pInputText formControlName="title" placeholder="e.g. Implement SSO integration" class="w-full" />
+      </div>
+
+      <div class="form-field form-field--full">
+        <label>Description</label>
+        <textarea pInputText formControlName="description" rows="2" placeholder="Task details…" class="w-full" style="resize:vertical"></textarea>
+      </div>
+
+      <div class="form-field form-field--full">
+        <label>Project *</label>
+        <p-dropdown formControlName="projectId" [options]="projects()" optionLabel="name"
+          optionValue="id" placeholder="Select project" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Type</label>
+        <p-dropdown formControlName="type" [options]="typeOptions" optionLabel="label"
+          optionValue="value" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Priority</label>
+        <p-dropdown formControlName="priority" [options]="priorityOptions" optionLabel="label"
+          optionValue="value" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Assignee</label>
+        <p-dropdown formControlName="assigneeId" [options]="users()"
+          optionLabel="firstName" optionValue="id"
+          placeholder="Unassigned" [showClear]="true" styleClass="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Due Date</label>
+        <input pInputText type="date" formControlName="dueDate" class="w-full" />
+      </div>
+
+      <div class="form-field">
+        <label>Estimate (hours)</label>
+        <input pInputText type="number" formControlName="estimatedHours" placeholder="0" class="w-full" />
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel" class="p-button-text" (click)="dialogVisible.set(false)"></button>
+    <button pButton label="Create Task" icon="pi pi-plus" [loading]="saving()" (click)="save()"></button>
+  </ng-template>
+</p-dialog>
+
+<style>
+  .board-skeleton {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+
+    p-skeleton { flex: 1; min-width: 200px; }
+  }
+
+  .board {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .col-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .col-count {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .kanban-card__type {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  .kanban-card__title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin: 0 0 8px;
+    line-height: 1.4;
+  }
+
+  .kanban-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kanban-card__assignee {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    cursor: default;
+    flex-shrink: 0;
+  }
+
+  .kanban-card__due {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 8px;
+    border-top: 1px solid #1e293b;
+    padding-top: 8px;
+
+    i { font-size: 10px; }
+  }
+
+  .kanban-column__empty {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: #334155;
+    border: 2px dashed #1e293b;
+    border-radius: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label { font-size: 12px; font-weight: 500; color: #94a3b8; }
+    &--full { grid-column: 1 / -1; }
+  }
+</style>

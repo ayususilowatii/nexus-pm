@@ -1,0 +1,91 @@
+<div class="login-page">
+  <div class="login-page__panel">
+    <div class="login-page__brand">
+      <div class="login-page__logo">
+        <i class="pi pi-circle-fill"></i>
+        <span>NexusPM</span>
+      </div>
+      <span class="login-page__edition">Enterprise Edition</span>
+    </div>
+
+    <div class="login-page__card">
+      <h1 class="login-page__title">Welcome back</h1>
+      <p class="login-page__subtitle">Sign in to your workspace</p>
+
+      @if (error()) {
+        <div class="login-page__error">
+          <i class="pi pi-exclamation-circle"></i>
+          {{ error() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="login-page__field">
+          <label for="email">Work Email</label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+            [class.ng-invalid]="emailCtrl.invalid && emailCtrl.touched"
+          />
+          @if (emailCtrl.invalid && emailCtrl.touched) {
+            <small class="login-page__field-error">Enter a valid email address.</small>
+          }
+        </div>
+
+        <div class="login-page__field">
+          <label for="password">Password</label>
+          <p-password
+            inputId="password"
+            formControlName="password"
+            placeholder="••••••••"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            autocomplete="current-password"
+          />
+          @if (passwordCtrl.invalid && passwordCtrl.touched) {
+            <small class="login-page__field-error">Password must be at least 6 characters.</small>
+          }
+        </div>
+
+        <button
+          pButton
+          type="submit"
+          label="Sign In"
+          icon="pi pi-sign-in"
+          iconPos="right"
+          class="w-full mt-3 login-page__submit"
+          [loading]="loading()"
+        ></button>
+      </form>
+    </div>
+
+    <p class="login-page__footer">
+      &copy; {{ year }} NexusPM Inc. All rights reserved.
+    </p>
+  </div>
+
+  <div class="login-page__graphic">
+    <div class="login-page__graphic-content">
+      <h2>Enterprise-grade project intelligence</h2>
+      <p>Unified visibility across all your projects, teams, and deliverables — in one secure platform.</p>
+
+      <div class="login-page__features">
+        @for (feature of features; track feature.title) {
+          <div class="login-page__feature">
+            <i [class]="feature.icon"></i>
+            <div>
+              <strong>{{ feature.title }}</strong>
+              <span>{{ feature.desc }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

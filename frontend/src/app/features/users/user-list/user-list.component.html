@@ -1,0 +1,104 @@
+<div>
+  <div class="page-header">
+    <div>
+      <h1>Team</h1>
+      <p>{{ users().length }} member{{ users().length !== 1 ? 's' : '' }}</p>
+    </div>
+    @if (auth.isAdmin()) {
+      <button pButton label="Invite Member" icon="pi pi-user-plus"></button>
+    }
+  </div>
+
+  <div class="section-card">
+    <p-table
+      [value]="users()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="10"
+      [globalFilterFields]="['firstName', 'lastName', 'email', 'role', 'department']"
+      styleClass="p-datatable-sm"
+      dataKey="id"
+    >
+      <ng-template pTemplate="caption">
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText placeholder="Search team members…" [(ngModel)]="globalFilter"
+            (input)="dt.filterGlobal(globalFilter, 'contains')" #dt />
+        </span>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="firstName">Member <p-sortIcon field="firstName" /></th>
+          <th pSortableColumn="role">Role <p-sortIcon field="role" /></th>
+          <th>Department</th>
+          <th>Contact</th>
+          <th pSortableColumn="isActive">Status <p-sortIcon field="isActive" /></th>
+          <th pSortableColumn="createdAt">Joined <p-sortIcon field="createdAt" /></th>
+          @if (auth.isAdmin()) { <th style="width:80px">Actions</th> }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td>
+            <div class="flex align-items-center gap-3">
+              <div class="member-avatar">{{ getInitials(user) }}</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:#e2e8f0">
+                  {{ user.firstName }} {{ user.lastName }}
+                </div>
+                <small class="text-muted">{{ user.email }}</small>
+              </div>
+            </div>
+          </td>
+          <td><span [class]="getRoleClass(user.role)">{{ user.role | titlecase }}</span></td>
+          <td style="font-size:12px;color:#94a3b8">{{ user.department || '—' }}</td>
+          <td style="font-size:12px;color:#94a3b8">{{ user.phone || '—' }}</td>
+          <td>
+            <span [class]="user.isActive ? 'status-badge status-badge--completed' : 'status-badge status-badge--cancelled'">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td style="font-size:12px;color:#94a3b8">{{ user.createdAt | date:'MMM d, y' }}</td>
+          @if (auth.isAdmin()) {
+            <td>
+              @if (user.isActive && user.id !== auth.currentUser()?.id) {
+                <button pButton icon="pi pi-ban" class="p-button-text p-button-sm p-button-rounded p-button-warning"
+                  pTooltip="Deactivate" (click)="confirmDeactivate(user, $event)"></button>
+              }
+            </td>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="auth.isAdmin() ? 7 : 6" class="text-center text-muted" style="padding:3rem">
+            <i class="pi pi-users" style="font-size:2rem;display:block;margin-bottom:8px"></i>
+            No team members found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-confirmDialog />
+
+<style>
+  .member-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+</style>
