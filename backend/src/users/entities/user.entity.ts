@@ -11,6 +11,7 @@ import {
 import { Exclude } from 'class-transformer';
 import * as bcrypt from 'bcryptjs';
 import { Role } from '../../common/enums/role.enum';
+import { ContractType } from '../../common/enums/contract-type.enum';
 import { Project } from '../../projects/entities/project.entity';
 import { Task } from '../../tasks/entities/task.entity';
 
@@ -40,6 +41,9 @@ export class User {
 
   @Column({ length: 20, nullable: true })
   phone: string;
+
+  @Column({ type: 'enum', enum: ContractType, default: ContractType.ORGANIC })
+  contractType: ContractType;
 
   @Column({ nullable: true })
   avatarUrl: string;

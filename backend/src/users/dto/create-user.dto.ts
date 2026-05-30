@@ -7,6 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { Role } from '../../common/enums/role.enum';
+import { ContractType } from '../../common/enums/contract-type.enum';
 
 export class CreateUserDto {
   @ApiProperty()
@@ -30,6 +31,11 @@ export class CreateUserDto {
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
+
+  @ApiPropertyOptional({ enum: ContractType, default: ContractType.ORGANIC })
+  @IsOptional()
+  @IsEnum(ContractType)
+  contractType?: ContractType;
 
   @ApiPropertyOptional()
   @IsOptional()

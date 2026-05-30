@@ -1,7 +1,7 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import {
   AuthResponse,
@@ -9,6 +9,7 @@ import {
   RegisterPayload,
   User,
 } from '../models/user.model';
+import { ApiResponse } from '../models/api-response.model';
 
 const TOKEN_KEY = 'nexuspm_token';
 const USER_KEY = 'nexuspm_user';
@@ -34,14 +35,14 @@ export class AuthService {
 
   login(payload: LoginPayload) {
     return this.http
-      .post<AuthResponse>(`${this.api}/login`, payload)
-      .pipe(tap((res) => this.persist(res)));
+      .post<ApiResponse<AuthResponse>>(`${this.api}/login`, payload)
+      .pipe(map((r) => r.data), tap((res) => this.persist(res)));
   }
 
   register(payload: RegisterPayload) {
     return this.http
-      .post<AuthResponse>(`${this.api}/register`, payload)
-      .pipe(tap((res) => this.persist(res)));
+      .post<ApiResponse<AuthResponse>>(`${this.api}/register`, payload)
+      .pipe(map((r) => r.data), tap((res) => this.persist(res)));
   }
 
   logout() {
@@ -54,6 +55,11 @@ export class AuthService {
 
   getToken(): string | null {
     return this._token();
+  }
+
+  updateCurrentUser(user: User) {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this._currentUser.set(user);
   }
 
   private persist(res: AuthResponse) {

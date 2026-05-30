@@ -57,11 +57,11 @@ export class Task {
 
   @ManyToOne(() => User, (user) => user.assignedTasks, { nullable: true, eager: true })
   @JoinColumn({ name: 'assigneeId' })
-  assignee: User;
+  assignee: User | null;
 
   @ManyToOne(() => User, { nullable: true, eager: true })
   @JoinColumn({ name: 'reporterId' })
-  reporter: User;
+  reporter: User | null;
 
   @CreateDateColumn()
   createdAt: Date;

@@ -29,6 +29,7 @@ import { Project } from '../../../core/models/project.model';
     TableModule,
   ],
   templateUrl: './project-detail.component.html',
+  styleUrls: ['./project-detail.component.scss'],
 })
 export class ProjectDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -45,6 +46,13 @@ export class ProjectDetailComponent implements OnInit {
         next: (p) => { this.project.set(p); this.loading.set(false); },
         error: () => { this.loading.set(false); this.router.navigate(['/projects']); },
       });
+  }
+
+  progressColor(v: number): string {
+    if (v >= 75) return '#10b981';
+    if (v >= 40) return '#3b82f6';
+    if (v >= 15) return '#f59e0b';
+    return '#ef4444';
   }
 
   getStatusClass(status: string) {

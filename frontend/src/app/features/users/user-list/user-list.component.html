@@ -1,104 +1,228 @@
-<div>
+<div class="team">
+
+  <!-- Header -->
   <div class="page-header">
     <div>
       <h1>Team</h1>
-      <p>{{ users().length }} member{{ users().length !== 1 ? 's' : '' }}</p>
+      <p>{{ summary().active }} active · {{ summary().total }} total members</p>
     </div>
     @if (auth.isAdmin()) {
-      <button pButton label="Invite Member" icon="pi pi-user-plus"></button>
+      <button pButton icon="pi pi-user-plus" label="Add Member"
+        class="p-button-sm" (click)="openAddDialog()"></button>
     }
   </div>
 
-  <div class="section-card">
-    <p-table
-      [value]="users()"
-      [loading]="loading()"
-      [paginator]="true"
-      [rows]="10"
-      [globalFilterFields]="['firstName', 'lastName', 'email', 'role', 'department']"
-      styleClass="p-datatable-sm"
-      dataKey="id"
-    >
-      <ng-template pTemplate="caption">
-        <span class="p-input-icon-left">
-          <i class="pi pi-search"></i>
-          <input pInputText placeholder="Search team members…" [(ngModel)]="globalFilter"
-            (input)="dt.filterGlobal(globalFilter, 'contains')" #dt />
-        </span>
-      </ng-template>
-
-      <ng-template pTemplate="header">
-        <tr>
-          <th pSortableColumn="firstName">Member <p-sortIcon field="firstName" /></th>
-          <th pSortableColumn="role">Role <p-sortIcon field="role" /></th>
-          <th>Department</th>
-          <th>Contact</th>
-          <th pSortableColumn="isActive">Status <p-sortIcon field="isActive" /></th>
-          <th pSortableColumn="createdAt">Joined <p-sortIcon field="createdAt" /></th>
-          @if (auth.isAdmin()) { <th style="width:80px">Actions</th> }
-        </tr>
-      </ng-template>
-
-      <ng-template pTemplate="body" let-user>
-        <tr>
-          <td>
-            <div class="flex align-items-center gap-3">
-              <div class="member-avatar">{{ getInitials(user) }}</div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#e2e8f0">
-                  {{ user.firstName }} {{ user.lastName }}
-                </div>
-                <small class="text-muted">{{ user.email }}</small>
-              </div>
-            </div>
-          </td>
-          <td><span [class]="getRoleClass(user.role)">{{ user.role | titlecase }}</span></td>
-          <td style="font-size:12px;color:#94a3b8">{{ user.department || '—' }}</td>
-          <td style="font-size:12px;color:#94a3b8">{{ user.phone || '—' }}</td>
-          <td>
-            <span [class]="user.isActive ? 'status-badge status-badge--completed' : 'status-badge status-badge--cancelled'">
-              {{ user.isActive ? 'Active' : 'Inactive' }}
-            </span>
-          </td>
-          <td style="font-size:12px;color:#94a3b8">{{ user.createdAt | date:'MMM d, y' }}</td>
-          @if (auth.isAdmin()) {
-            <td>
-              @if (user.isActive && user.id !== auth.currentUser()?.id) {
-                <button pButton icon="pi pi-ban" class="p-button-text p-button-sm p-button-rounded p-button-warning"
-                  pTooltip="Deactivate" (click)="confirmDeactivate(user, $event)"></button>
-              }
-            </td>
-          }
-        </tr>
-      </ng-template>
-
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td [attr.colspan]="auth.isAdmin() ? 7 : 6" class="text-center text-muted" style="padding:3rem">
-            <i class="pi pi-users" style="font-size:2rem;display:block;margin-bottom:8px"></i>
-            No team members found.
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+  <!-- Summary stat cards -->
+  <div class="team-stats">
+    <div class="team-stat">
+      <span class="team-stat__val">{{ summary().total }}</span>
+      <span class="team-stat__lbl">Total Members</span>
+    </div>
+    <div class="team-stat">
+      <span class="team-stat__val team-stat__val--green">{{ summary().active }}</span>
+      <span class="team-stat__lbl">Active</span>
+    </div>
+    <div class="team-stat">
+      <span class="team-stat__val">{{ summary().admins }}</span>
+      <span class="team-stat__lbl">Admins</span>
+    </div>
+    <div class="team-stat">
+      <span class="team-stat__val">{{ summary().managers }}</span>
+      <span class="team-stat__lbl">Managers</span>
+    </div>
+    <div class="team-stat">
+      <span class="team-stat__val">{{ summary().developers }}</span>
+      <span class="team-stat__lbl">Developers</span>
+    </div>
   </div>
+
+  <!-- Toolbar: search + role filter -->
+  <div class="team-toolbar">
+    <span class="p-input-icon-left team-toolbar__search">
+      <i class="pi pi-search"></i>
+      <input pInputText placeholder="Search by name, email, department…"
+        [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
+    </span>
+
+    <div class="team-toolbar__divider"></div>
+
+    <button class="role-chip" [class.role-chip--active]="roleFilter() === 'admin'"
+      (click)="setFilter('admin')">
+      <span class="role-chip__dot role-chip__dot--admin"></span>
+      Admin <strong>{{ summary().admins }}</strong>
+    </button>
+    <button class="role-chip" [class.role-chip--active]="roleFilter() === 'manager'"
+      (click)="setFilter('manager')">
+      <span class="role-chip__dot role-chip__dot--manager"></span>
+      Manager <strong>{{ summary().managers }}</strong>
+    </button>
+    <button class="role-chip" [class.role-chip--active]="roleFilter() === 'developer'"
+      (click)="setFilter('developer')">
+      <span class="role-chip__dot role-chip__dot--developer"></span>
+      Developer <strong>{{ summary().developers }}</strong>
+    </button>
+
+    @if (roleFilter() || searchQuery()) {
+      <button pButton icon="pi pi-times" class="p-button-text p-button-sm p-button-rounded"
+        pTooltip="Clear filters" tooltipPosition="top"
+        (click)="roleFilter.set(null); searchQuery.set('')"></button>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="team-grid">
+      @for (_ of [1,2,3,4,5,6]; track $index) {
+        <p-skeleton height="160px" borderRadius="12px" />
+      }
+    </div>
+
+  <!-- Empty -->
+  } @else if (filteredUsers().length === 0) {
+    <div class="team-empty">
+      <i class="pi pi-users"></i>
+      <p>No team members found.</p>
+      @if (roleFilter() || searchQuery()) {
+        <button pButton label="Clear filters" class="p-button-text p-button-sm"
+          (click)="roleFilter.set(null); searchQuery.set('')"></button>
+      }
+    </div>
+
+  <!-- Cards -->
+  } @else {
+    <div class="team-grid">
+      @for (u of filteredUsers(); track u.id) {
+        <div class="member-card" [class.member-card--inactive]="!u.isActive">
+
+          <!-- Top: avatar + actions -->
+          <div class="member-card__top">
+            <div class="member-card__avatar" [style.background]="avatarGradient(u.role)">
+              {{ initials(u) }}
+            </div>
+            @if (auth.isAdmin() && u.isActive && u.id !== auth.currentUser()?.id) {
+              <button pButton icon="pi pi-ban"
+                class="p-button-text p-button-sm p-button-rounded p-button-warning member-card__deactivate"
+                pTooltip="Deactivate member" tooltipPosition="top"
+                (click)="confirmDeactivate(u, $event)"></button>
+            }
+          </div>
+
+          <!-- Info -->
+          <div class="member-card__name">{{ u.firstName }} {{ u.lastName }}</div>
+          <div class="member-card__email">{{ u.email }}</div>
+
+          <div class="member-card__badges">
+            <span [class]="roleClass(u.role)">{{ u.role | titlecase }}</span>
+            @if (u.contractType) {
+              <span [class]="contractTypeClass(u.contractType)">{{ u.contractType | titlecase }}</span>
+            }
+            @if (!u.isActive) {
+              <span class="status-badge status-badge--cancelled">Inactive</span>
+            }
+          </div>
+
+          <!-- Meta -->
+          <div class="member-card__meta">
+            @if (u.department) {
+              <div class="member-card__meta-row">
+                <i class="pi pi-building"></i>
+                <span>{{ u.department }}</span>
+              </div>
+            }
+            @if (u.phone) {
+              <div class="member-card__meta-row">
+                <i class="pi pi-phone"></i>
+                <span>{{ u.phone }}</span>
+              </div>
+            }
+            <div class="member-card__meta-row">
+              <i class="pi pi-calendar"></i>
+              <span>Joined {{ u.createdAt | date:'MMM yyyy' }}</span>
+            </div>
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+
 </div>
 
-<p-confirmDialog />
+<!-- Add Member Dialog -->
+<p-dialog header="Add New Member" [modal]="true" [draggable]="false"
+  [(visible)]="dialogVisible" [style]="{ width: '480px' }"
+  (onHide)="addForm.reset({ role: 'developer', contractType: 'organic' })">
 
-<style>
-  .member-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #fff;
-    text-transform: uppercase;
-    flex-shrink: 0;
-  }
-</style>
+  <form [formGroup]="addForm" class="add-member-form" (ngSubmit)="submitAdd()">
+
+    <div class="add-member-form__row">
+      <div class="add-member-form__field">
+        <label>First Name <span class="req">*</span></label>
+        <input pInputText formControlName="firstName" placeholder="Jane" />
+        @if (addForm.get('firstName')?.invalid && addForm.get('firstName')?.touched) {
+          <small class="form-error">Required</small>
+        }
+      </div>
+      <div class="add-member-form__field">
+        <label>Last Name <span class="req">*</span></label>
+        <input pInputText formControlName="lastName" placeholder="Smith" />
+        @if (addForm.get('lastName')?.invalid && addForm.get('lastName')?.touched) {
+          <small class="form-error">Required</small>
+        }
+      </div>
+    </div>
+
+    <div class="add-member-form__field">
+      <label>Email <span class="req">*</span></label>
+      <input pInputText formControlName="email" placeholder="jane@company.com" type="email" />
+      @if (addForm.get('email')?.invalid && addForm.get('email')?.touched) {
+        <small class="form-error">Valid email required</small>
+      }
+    </div>
+
+    <div class="add-member-form__field">
+      <label>Password <span class="req">*</span></label>
+      <p-password formControlName="password" [toggleMask]="true" [feedback]="false"
+        placeholder="Min. 8 characters" styleClass="w-full" inputStyleClass="w-full" />
+      @if (addForm.get('password')?.invalid && addForm.get('password')?.touched) {
+        <small class="form-error">At least 8 characters required</small>
+      }
+    </div>
+
+    <div class="add-member-form__field">
+      <label>Role <span class="req">*</span></label>
+      <p-dropdown formControlName="role" [options]="roleOptions"
+        optionLabel="label" optionValue="value"
+        styleClass="w-full" />
+    </div>
+
+    <div class="add-member-form__row">
+      <div class="add-member-form__field">
+        <label>Contract Type <span class="req">*</span></label>
+        <p-dropdown formControlName="contractType" [options]="contractTypeOptions"
+          optionLabel="label" optionValue="value"
+          styleClass="w-full" />
+      </div>
+      <div class="add-member-form__field">
+        <label>Department</label>
+        <input pInputText formControlName="department" placeholder="Engineering" />
+      </div>
+    </div>
+
+    <div class="add-member-form__field">
+      <label>Phone</label>
+      <input pInputText formControlName="phone" placeholder="+1 555 0100" />
+    </div>
+
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel" class="p-button-text p-button-sm"
+      (click)="dialogVisible.set(false)" [disabled]="saving()"></button>
+    <button pButton label="Add Member" icon="pi pi-user-plus" class="p-button-sm"
+      (click)="submitAdd()" [loading]="saving()"></button>
+  </ng-template>
+
+</p-dialog>
+
+<p-confirmDialog />

@@ -1,4 +1,5 @@
 export type Role = 'admin' | 'manager' | 'developer';
+export type ContractType = 'organic' | 'contract';
 
 export interface User {
   id: string;
@@ -6,6 +7,7 @@ export interface User {
   firstName: string;
   lastName: string;
   role: Role;
+  contractType?: ContractType;
   department?: string;
   phone?: string;
   avatarUrl?: string;

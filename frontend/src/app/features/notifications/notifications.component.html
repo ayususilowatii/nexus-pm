@@ -1,0 +1,108 @@
+<div class="notifs">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Notifications</h1>
+      <p>{{ svc.unread() }} unread · {{ svc.items().length }} total</p>
+    </div>
+    @if (svc.unread() > 0) {
+      <button pButton label="Mark all as read" icon="pi pi-check-circle"
+        class="p-button-outlined p-button-sm" (click)="markAllRead()"></button>
+    }
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="notifs__tabs">
+    <button class="notif-tab" [class.notif-tab--active]="filter === 'all'"
+      (click)="setFilter('all')">
+      All
+      <span class="notif-tab__count">{{ svc.items().length }}</span>
+    </button>
+    <button class="notif-tab" [class.notif-tab--active]="filter === 'unread'"
+      (click)="setFilter('unread')">
+      Unread
+      @if (svc.unread() > 0) {
+        <span class="notif-tab__count notif-tab__count--unread">{{ svc.unread() }}</span>
+      }
+    </button>
+    <button class="notif-tab" [class.notif-tab--active]="filter === 'read'"
+      (click)="setFilter('read')">
+      Read
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="notifs__list">
+      @for (_ of [1,2,3,4,5]; track $index) {
+        <div class="notif-skeleton">
+          <p-skeleton shape="circle" size="40px" />
+          <div style="flex:1">
+            <p-skeleton width="60%" height="14px" styleClass="mb-2" />
+            <p-skeleton width="90%" height="12px" />
+          </div>
+        </div>
+      }
+    </div>
+
+  <!-- Empty -->
+  } @else if (filtered().length === 0) {
+    <div class="notifs__empty">
+      <i class="pi pi-bell"></i>
+      <p>{{ filter === 'unread' ? 'You\'re all caught up.' : 'No notifications here.' }}</p>
+    </div>
+
+  <!-- Grouped list -->
+  } @else {
+    <div class="notifs__groups">
+      @for (group of grouped(); track group.label) {
+        <div class="notif-group">
+          <div class="notif-group__label">{{ group.label }}</div>
+
+          @for (n of group.items; track n.id) {
+            <div class="notif-item"
+              [class.notif-item--unread]="!n.isRead"
+              (click)="open(n)">
+
+              <!-- Icon -->
+              <div class="notif-item__icon"
+                [style.background]="typeBg(n.type)"
+                [style.color]="typeColor(n.type)">
+                <i [class]="n.icon"></i>
+              </div>
+
+              <!-- Content -->
+              <div class="notif-item__body">
+                <div class="notif-item__title">{{ n.title }}</div>
+                @if (n.body) {
+                  <div class="notif-item__desc">{{ n.body }}</div>
+                }
+                <div class="notif-item__meta">
+                  <span class="notif-item__time">{{ timeAgo(n.createdAt) }}</span>
+                  @if (!n.isRead) {
+                    <span class="notif-item__dot"></span>
+                  }
+                </div>
+              </div>
+
+              <!-- Actions (visible on hover) -->
+              <div class="notif-item__actions">
+                @if (!n.isRead) {
+                  <button pButton icon="pi pi-check" class="p-button-text p-button-sm p-button-rounded"
+                    pTooltip="Mark as read" tooltipPosition="top"
+                    (click)="markRead(n, $event)"></button>
+                }
+                <button pButton icon="pi pi-trash" class="p-button-text p-button-sm p-button-rounded p-button-danger"
+                  pTooltip="Delete" tooltipPosition="top"
+                  (click)="remove(n, $event)"></button>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+</div>

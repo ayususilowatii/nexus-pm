@@ -1,239 +1,168 @@
 @if (loading()) {
-  <p-skeleton height="200px" borderRadius="12px" class="mb-3" />
-  <p-skeleton height="400px" borderRadius="12px" />
-} @else if (project(); as p) {
-  <div>
-    <!-- Breadcrumb & header -->
-    <div class="flex align-items-center gap-2 mb-4">
-      <a pButton label="Projects" class="p-button-text p-button-sm" routerLink="/projects"
-        icon="pi pi-arrow-left" iconPos="left"></a>
-    </div>
-
-    <div class="project-detail__header">
-      <div class="flex align-items-center gap-3">
-        <div class="project-dot" [style.background]="p.colorTag || '#3b82f6'"></div>
-        <div>
-          <h1 style="font-size:24px;font-weight:700;color:#f1f5f9;margin:0 0 6px">{{ p.name }}</h1>
-          <p style="color:#64748b;font-size:13px;margin:0">{{ p.description }}</p>
-        </div>
-      </div>
-
-      <div class="project-detail__meta">
-        <span [class]="getStatusClass(p.status)">{{ p.status.replace('_', ' ') | titlecase }}</span>
-        <span [class]="getPriorityClass(p.priority)">{{ p.priority | titlecase }}</span>
-      </div>
-    </div>
-
-    <!-- Stats bar -->
-    <div class="project-detail__stats">
-      <div class="stat-item">
-        <span class="stat-item__label">Manager</span>
-        <span class="stat-item__value">{{ p.manager?.firstName }} {{ p.manager?.lastName }}</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-item__label">Team</span>
-        <span class="stat-item__value">{{ p.members?.length ?? 0 }} members</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-item__label">Tasks</span>
-        <span class="stat-item__value">{{ p.tasks?.length ?? 0 }} total</span>
-      </div>
-      @if (p.budget) {
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-item__label">Budget</span>
-          <span class="stat-item__value">{{ p.budget | currency }}</span>
-        </div>
-      }
-      @if (p.startDate) {
-        <div class="stat-divider"></div>
-        <div class="stat-item">
-          <span class="stat-item__label">Timeline</span>
-          <span class="stat-item__value">
-            {{ p.startDate | date:'MMM d' }} → {{ p.endDate ? (p.endDate | date:'MMM d, y') : 'TBD' }}
-          </span>
-        </div>
+  <div class="pd-skeleton">
+    <p-skeleton height="80px" borderRadius="12px" />
+    <div class="pd-skeleton__row">
+      @for (_ of [1,2,3,4]; track $index) {
+        <p-skeleton height="72px" borderRadius="10px" />
       }
     </div>
+    <p-skeleton height="60px" borderRadius="12px" />
+    <p-skeleton height="360px" borderRadius="12px" />
+  </div>
 
-    <!-- Progress -->
-    <div class="section-card mb-3">
-      <div class="flex justify-content-between align-items-center mb-2">
-        <span style="font-size:13px;font-weight:600;color:#94a3b8">Overall Progress</span>
-        <span style="font-size:18px;font-weight:700;color:#3b82f6">{{ p.progress }}%</span>
+} @else {
+  @if (project(); as p) {
+    <div class="pd">
+
+      <!-- Back -->
+      <a pButton label="Projects" icon="pi pi-arrow-left" iconPos="left"
+         class="p-button-text p-button-sm mb-3" routerLink="/projects"></a>
+
+      <!-- Header card -->
+      <div class="section-card pd__header">
+        <div class="pd__header-left">
+          <div class="pd__dot" [style.background]="p.colorTag || '#3b82f6'"></div>
+          <div>
+            <h1 class="pd__title">{{ p.name }}</h1>
+            <p class="pd__desc">{{ p.description }}</p>
+          </div>
+        </div>
+        <div class="pd__header-badges">
+          <span [class]="getStatusClass(p.status)">{{ p.status.replace('_',' ') | titlecase }}</span>
+          <span [class]="getPriorityClass(p.priority)">{{ p.priority | titlecase }}</span>
+        </div>
       </div>
-      <p-progressBar [value]="p.progress" [showValue]="false" />
-      <div class="flex justify-content-between mt-2">
-        <small class="text-muted">{{ tasksOpen.length }} open</small>
-        <small class="text-muted">{{ tasksDone.length }} completed</small>
-      </div>
-    </div>
 
-    <!-- Tabs -->
-    <p-tabView>
-      <!-- Tasks tab -->
-      <p-tabPanel header="Tasks ({{ p.tasks?.length ?? 0 }})">
-        <p-table [value]="p.tasks ?? []" styleClass="p-datatable-sm">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Title</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Assignee</th>
-              <th>Due Date</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-task>
-            <tr>
-              <td style="font-size:13px;color:#e2e8f0">{{ task.title }}</td>
-              <td><span [class]="getStatusClass(task.status)">{{ task.status.replace('_', ' ') | titlecase }}</span></td>
-              <td><span [class]="getPriorityClass(task.priority)">{{ task.priority | titlecase }}</span></td>
-              <td style="font-size:12px;color:#94a3b8">
-                {{ task.assignee ? (task.assignee.firstName + ' ' + task.assignee.lastName) : '—' }}
-              </td>
-              <td style="font-size:12px;color:#94a3b8">{{ task.dueDate ? (task.dueDate | date:'MMM d, y') : '—' }}</td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr><td colspan="5" class="text-center text-muted" style="padding:2rem">No tasks in this project.</td></tr>
-          </ng-template>
-        </p-table>
-      </p-tabPanel>
+      <!-- Stat cards -->
+      <div class="pd__stats">
 
-      <!-- Members tab -->
-      <p-tabPanel header="Members ({{ p.members?.length ?? 0 }})">
-        <div class="project-detail__members">
-          @for (member of p.members; track member.id) {
-            <div class="member-card">
-              <div class="member-card__avatar">
-                {{ member.firstName[0] }}{{ member.lastName[0] }}
-              </div>
-              <div>
-                <div class="member-card__name">{{ member.firstName }} {{ member.lastName }}</div>
-                <div class="member-card__role">{{ member.role | titlecase }}</div>
-                <div class="member-card__dept">{{ member.department }}</div>
+        <div class="stat-card">
+          <i class="pi pi-user stat-card__icon"></i>
+          <div>
+            <div class="stat-card__label">Manager</div>
+            <div class="stat-card__val">{{ p.manager?.firstName }} {{ p.manager?.lastName }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <i class="pi pi-users stat-card__icon"></i>
+          <div>
+            <div class="stat-card__label">Team</div>
+            <div class="stat-card__val">{{ p.members?.length ?? 0 }} members</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <i class="pi pi-check-square stat-card__icon"></i>
+          <div>
+            <div class="stat-card__label">Tasks</div>
+            <div class="stat-card__val">
+              {{ tasksDone.length }} / {{ p.tasks?.length ?? 0 }} done
+            </div>
+          </div>
+        </div>
+
+        @if (p.budget) {
+          <div class="stat-card">
+            <i class="pi pi-wallet stat-card__icon"></i>
+            <div>
+              <div class="stat-card__label">Budget</div>
+              <div class="stat-card__val">{{ p.budget | currency }}</div>
+            </div>
+          </div>
+        } @else if (p.startDate) {
+          <div class="stat-card">
+            <i class="pi pi-calendar stat-card__icon"></i>
+            <div>
+              <div class="stat-card__label">Timeline</div>
+              <div class="stat-card__val">
+                {{ p.startDate | date:'MMM d' }} → {{ p.endDate ? (p.endDate | date:'MMM d, y') : 'TBD' }}
               </div>
             </div>
-          }
-          @empty {
-            <p class="text-muted">No members assigned yet.</p>
-          }
+          </div>
+        }
+
+      </div>
+
+      <!-- Progress card -->
+      <div class="section-card pd__progress">
+        <div class="pd__progress-head">
+          <span>Overall Progress</span>
+          <span class="pd__progress-pct" [style.color]="progressColor(p.progress)">
+            {{ p.progress }}%
+          </span>
         </div>
-      </p-tabPanel>
-    </p-tabView>
-  </div>
+        <div class="pd__pbar">
+          <div class="pd__pbar-fill"
+               [style.width.%]="p.progress"
+               [style.background]="progressColor(p.progress)">
+          </div>
+        </div>
+        <div class="pd__progress-foot">
+          <small class="text-muted">{{ tasksOpen.length }} open</small>
+          <small class="text-muted">{{ tasksDone.length }} completed</small>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <p-tabView>
+
+        <!-- Tasks -->
+        <p-tabPanel [header]="'Tasks (' + (p.tasks?.length ?? 0) + ')'">
+          <p-table [value]="p.tasks ?? []" styleClass="p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assignee</th>
+                <th>Due Date</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-t>
+              <tr>
+                <td class="pd__task-title">{{ t.title }}</td>
+                <td><span [class]="getStatusClass(t.status)">{{ t.status.replace('_',' ') | titlecase }}</span></td>
+                <td><span [class]="getPriorityClass(t.priority)">{{ t.priority | titlecase }}</span></td>
+                <td class="pd__task-meta">
+                  @if (t.assignee) {
+                    <div class="mini-av-row">
+                      <div class="mini-av">{{ t.assignee.firstName[0] }}{{ t.assignee.lastName[0] }}</div>
+                      <span>{{ t.assignee.firstName }} {{ t.assignee.lastName }}</span>
+                    </div>
+                  } @else { <span class="text-muted">—</span> }
+                </td>
+                <td class="pd__task-meta">{{ t.dueDate ? (t.dueDate | date:'MMM d, y') : '—' }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="5" class="text-center text-muted" style="padding:2rem">No tasks yet.</td></tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+
+        <!-- Members -->
+        <p-tabPanel [header]="'Members (' + (p.members?.length ?? 0) + ')'">
+          <div class="pd__members">
+            @for (m of p.members; track m.id) {
+              <div class="member-card">
+                <div class="member-card__av">{{ m.firstName[0] }}{{ m.lastName[0] }}</div>
+                <div class="member-card__info">
+                  <div class="member-card__name">{{ m.firstName }} {{ m.lastName }}</div>
+                  <div class="member-card__role">{{ m.role | titlecase }}</div>
+                  @if (m.department) {
+                    <div class="member-card__dept">{{ m.department }}</div>
+                  }
+                </div>
+              </div>
+            }
+            @empty {
+              <p class="text-muted">No members assigned yet.</p>
+            }
+          </div>
+        </p-tabPanel>
+
+      </p-tabView>
+    </div>
+  }
 }
-
-<style>
-  .project-detail__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-
-  .project-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 6px;
-  }
-
-  .project-detail__meta {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .project-detail__stats {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 16px 24px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-
-  .stat-divider {
-    width: 1px;
-    height: 32px;
-    background: #334155;
-  }
-
-  .stat-item {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-
-    &__label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #475569;
-      font-weight: 600;
-    }
-
-    &__value {
-      font-size: 14px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-  }
-
-  .project-detail__members {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-    padding: 12px 0;
-  }
-
-  .member-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-    padding: 12px 14px;
-
-    &__avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      text-transform: uppercase;
-      flex-shrink: 0;
-    }
-
-    &__name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    &__role {
-      font-size: 11px;
-      color: #3b82f6;
-      text-transform: capitalize;
-    }
-
-    &__dept {
-      font-size: 11px;
-      color: #475569;
-    }
-  }
-</style>

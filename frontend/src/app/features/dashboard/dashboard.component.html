@@ -1,155 +1,247 @@
 <div class="dashboard">
+
+  <!-- Header -->
   <div class="page-header">
     <div>
       <h1>Dashboard</h1>
-      <p>Welcome back, {{ auth.currentUser()?.firstName }}. Here's your operational overview.</p>
+      <p>Welcome back, <strong>{{ auth.currentUser()?.firstName }}</strong>. Here's your operational snapshot.</p>
     </div>
     <a pButton label="New Project" icon="pi pi-plus" routerLink="/projects" class="p-button-sm"></a>
   </div>
 
+  <!-- Skeleton -->
   @if (loading) {
-    <div class="grid">
-      @for (_ of [1,2,3,4]; track $index) {
-        <div class="col-12 md:col-6 xl:col-3">
-          <p-skeleton height="100px" borderRadius="12px" />
-        </div>
-      }
+    <div class="dash-skeleton">
+      <div class="dash-kpi">
+        @for (_ of [1,2,3,4]; track $index) { <p-skeleton height="88px" borderRadius="12px" /> }
+      </div>
+      <div class="dash-row2">
+        <p-skeleton height="260px" borderRadius="12px" />
+        <p-skeleton height="260px" borderRadius="12px" />
+      </div>
+      <div class="dash-row2">
+        <p-skeleton height="260px" borderRadius="12px" />
+        <p-skeleton height="280px" borderRadius="12px" />
+      </div>
     </div>
   } @else {
-    <!-- KPI Cards -->
-    <div class="dashboard__kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-card__icon kpi-card__icon--blue">
-          <i class="pi pi-briefcase"></i>
-        </div>
-        <div class="kpi-card__body">
-          <span class="kpi-card__value">{{ stats.projects }}</span>
-          <span class="kpi-card__label">Total Projects</span>
+
+    <!-- ── KPI Cards ──────────────────────────────────────────────── -->
+    <div class="dash-kpi">
+
+      <div class="kpi kpi--blue">
+        <div class="kpi__icon"><i class="pi pi-briefcase"></i></div>
+        <div class="kpi__body">
+          <span class="kpi__val">{{ kpi.projects }}</span>
+          <span class="kpi__label">Total Projects</span>
+          <span class="kpi__sub">{{ stats.inProgressProjects }} in progress</span>
         </div>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-card__icon kpi-card__icon--violet">
-          <i class="pi pi-check-square"></i>
-        </div>
-        <div class="kpi-card__body">
-          <span class="kpi-card__value">{{ stats.activeTasks }}</span>
-          <span class="kpi-card__label">Active Tasks</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-card__icon kpi-card__icon--teal">
-          <i class="pi pi-users"></i>
-        </div>
-        <div class="kpi-card__body">
-          <span class="kpi-card__value">{{ stats.teamMembers }}</span>
-          <span class="kpi-card__label">Team Members</span>
+      <div class="kpi kpi--violet">
+        <div class="kpi__icon"><i class="pi pi-check-square"></i></div>
+        <div class="kpi__body">
+          <span class="kpi__val">{{ kpi.activeTasks }}</span>
+          <span class="kpi__label">Active Tasks</span>
+          <span class="kpi__sub" [class.kpi__sub--danger]="stats.criticalTasks > 0">
+            @if (stats.criticalTasks > 0) {
+              <i class="pi pi-exclamation-circle"></i> {{ stats.criticalTasks }} critical
+            } @else {
+              No critical tasks
+            }
+          </span>
         </div>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-card__icon kpi-card__icon--green">
-          <i class="pi pi-chart-pie"></i>
-        </div>
-        <div class="kpi-card__body">
-          <span class="kpi-card__value">{{ stats.completionRate }}%</span>
-          <span class="kpi-card__label">Task Completion Rate</span>
+      <div class="kpi kpi--teal">
+        <div class="kpi__icon"><i class="pi pi-users"></i></div>
+        <div class="kpi__body">
+          <span class="kpi__val">{{ kpi.teamMembers }}</span>
+          <span class="kpi__label">Team Members</span>
+          <span class="kpi__sub">{{ stats.activeMembers }} active</span>
         </div>
       </div>
+
+      <div class="kpi kpi--green">
+        <div class="kpi__icon"><i class="pi pi-chart-pie"></i></div>
+        <div class="kpi__body">
+          <span class="kpi__val">{{ kpi.completionRate }}%</span>
+          <span class="kpi__label">Completion Rate</span>
+          <span class="kpi__sub">{{ stats.doneTasks }} tasks done</span>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Charts Row -->
-    <div class="dashboard__charts">
-      <div class="section-card dashboard__chart-card">
-        <h3 class="dashboard__chart-title">Task Distribution by Status</h3>
-        <div class="dashboard__chart-wrap">
-          <p-chart type="bar" [data]="taskChartData" [options]="chartOptions" height="220" />
+    <!-- ── Row 1: Task Pipeline + Priority Breakdown ─────────────── -->
+    <div class="dash-row2">
+
+      <div class="section-card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Task Pipeline</h3>
+            <p class="chart-sub">Distribution across workflow stages</p>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:215px">
+          <p-chart type="bar" [data]="taskPipelineData" [options]="taskPipelineOptions" />
         </div>
       </div>
 
-      <div class="section-card dashboard__chart-card">
-        <h3 class="dashboard__chart-title">Project Portfolio Status</h3>
-        <div class="dashboard__chart-wrap">
-          <p-chart type="doughnut" [data]="projectChartData" height="220"
-            [options]="{ responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } } }" />
+      <div class="section-card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Priority Breakdown</h3>
+            <p class="chart-sub">Open tasks by urgency level</p>
+          </div>
+          <div class="chart-badge">
+            <span class="chart-badge__val">{{ stats.activeTasks }}</span>
+            <span class="chart-badge__lbl">open</span>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap--auto">
+          <p-chart type="pie" [data]="priorityChartData" [options]="priorityChartOptions" />
         </div>
       </div>
+
     </div>
 
-    <!-- Tables Row -->
-    <div class="dashboard__tables">
-      <!-- Recent Projects -->
+    <!-- ── Row 2: Team Workload + Project Progress ────────────────── -->
+    <div class="dash-row2">
+
+      <div class="section-card chart-card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Team Workload</h3>
+            <p class="chart-sub">Open vs completed tasks per member</p>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:240px">
+          <p-chart type="bar" [data]="workloadChartData" [options]="workloadChartOptions" />
+        </div>
+      </div>
+
       <div class="section-card">
-        <div class="dashboard__table-header">
+        <div class="chart-head" style="margin-bottom:14px">
+          <div>
+            <h3 class="chart-title">Project Health</h3>
+            <p class="chart-sub">Completion progress per project</p>
+          </div>
+          <a pButton label="All projects" icon="pi pi-arrow-right" iconPos="right"
+             class="p-button-text p-button-sm" routerLink="/projects"></a>
+        </div>
+
+        <div class="health-list">
+          @for (p of projectHealthData; track p.id) {
+            <div class="health-item" [routerLink]="['/projects', p.id]">
+              <div class="health-item__row">
+                <div class="health-item__name">
+                  <span class="dot" [style.background]="p.colorTag"></span>
+                  <span>{{ p.name }}</span>
+                </div>
+                <div class="health-item__right">
+                  <span [class]="getStatusClass(p.status)">{{ p.status.replace('_', ' ') | titlecase }}</span>
+                  <span class="health-item__pct" [style.color]="progressColor(p.progress)">
+                    {{ p.progress }}%
+                  </span>
+                </div>
+              </div>
+              <div class="health-bar">
+                <div class="health-bar__fill"
+                     [style.width.%]="p.progress"
+                     [style.background]="progressColor(p.progress)">
+                </div>
+              </div>
+              <span class="health-item__tasks text-muted">
+                {{ p.done }} / {{ p.total || 0 }} tasks done
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Row 3: Tables ──────────────────────────────────────────── -->
+    <div class="dash-row2">
+
+      <div class="section-card">
+        <div class="tbl-head">
           <h3>Recent Projects</h3>
           <a pButton label="View all" class="p-button-text p-button-sm" routerLink="/projects"></a>
         </div>
-        <p-table [value]="projects" [rows]="5" styleClass="p-datatable-sm">
+        <p-table [value]="recentProjects" styleClass="p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
               <th>Project</th>
               <th>Status</th>
-              <th>Priority</th>
               <th>Progress</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-project>
-            <tr [routerLink]="['/projects', project.id]" style="cursor:pointer">
+          <ng-template pTemplate="body" let-p>
+            <tr [routerLink]="['/projects', p.id]">
               <td>
-                <div class="dashboard__project-name">{{ project.name }}</div>
-                <small class="text-muted">{{ project.manager?.firstName }} {{ project.manager?.lastName }}</small>
+                <div class="flex align-items-center gap-2">
+                  <span class="dot" [style.background]="p.colorTag || '#3b82f6'"></span>
+                  <div>
+                    <div class="tbl-primary">{{ p.name }}</div>
+                    <small class="text-muted">{{ p.manager?.firstName }} {{ p.manager?.lastName }}</small>
+                  </div>
+                </div>
               </td>
-              <td><span [class]="getStatusClass(project.status)">{{ project.status | titlecase }}</span></td>
-              <td><span [class]="getPriorityClass(project.priority)">
-                <i [class]="getPriorityIcon(project.priority)"></i>
-                {{ project.priority | titlecase }}
-              </span></td>
+              <td><span [class]="getStatusClass(p.status)">{{ p.status.replace('_', ' ') | titlecase }}</span></td>
               <td>
-                <div class="dashboard__progress">
-                  <p-progressBar [value]="project.progress" [showValue]="false" />
-                  <small class="text-muted">{{ project.progress }}%</small>
+                <div class="prog-cell">
+                  <div class="prog-bar">
+                    <div class="prog-bar__fill"
+                         [style.width.%]="p.progress"
+                         [style.background]="progressColor(p.progress)">
+                    </div>
+                  </div>
+                  <small [style.color]="progressColor(p.progress)">{{ p.progress }}%</small>
                 </div>
               </td>
             </tr>
           </ng-template>
           <ng-template pTemplate="emptymessage">
-            <tr><td colspan="4" class="text-center text-muted" style="padding:2rem">No projects yet.</td></tr>
+            <tr><td colspan="3" class="text-center text-muted" style="padding:2rem">No projects yet.</td></tr>
           </ng-template>
         </p-table>
       </div>
 
-      <!-- Recent Tasks -->
       <div class="section-card">
-        <div class="dashboard__table-header">
-          <h3>Recent Tasks</h3>
-          <a pButton label="View all" class="p-button-text p-button-sm" routerLink="/tasks"></a>
+        <div class="tbl-head">
+          <h3>Active Tasks</h3>
+          <a pButton label="View all" class="p-button-text p-button-sm" routerLink="/tasks/list"></a>
         </div>
-        <p-table [value]="recentTasks" [rows]="8" styleClass="p-datatable-sm">
+        <p-table [value]="recentTasks" styleClass="p-datatable-sm">
           <ng-template pTemplate="header">
             <tr>
               <th>Task</th>
-              <th>Status</th>
+              <th>Priority</th>
               <th>Assignee</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-task>
+          <ng-template pTemplate="body" let-t>
             <tr>
               <td>
-                <div style="font-size:13px;font-weight:500;color:#e2e8f0">{{ task.title }}</div>
-                <small class="text-muted">{{ task.project?.name }}</small>
+                <div class="tbl-primary">{{ t.title }}</div>
+                <small class="text-muted">{{ t.project?.name }}</small>
               </td>
-              <td><span [class]="getStatusClass(task.status)">{{ task.status | titlecase }}</span></td>
               <td>
-                @if (task.assignee) {
-                  <div class="dashboard__assignee">
-                    <div class="dashboard__assignee-avatar">
-                      {{ task.assignee.firstName[0] }}{{ task.assignee.lastName[0] }}
-                    </div>
-                    <span>{{ task.assignee.firstName }}</span>
+                <span [class]="getPriorityClass(t.priority)">
+                  <i [class]="getPriorityIcon(t.priority)"></i>
+                  {{ t.priority | titlecase }}
+                </span>
+              </td>
+              <td>
+                @if (t.assignee) {
+                  <div class="avatar-chip">
+                    <div class="avatar-chip__av">{{ t.assignee.firstName[0] }}{{ t.assignee.lastName[0] }}</div>
+                    <span>{{ t.assignee.firstName }}</span>
                   </div>
                 } @else {
-                  <span class="text-muted">Unassigned</span>
+                  <span class="text-muted" style="font-size:12px">—</span>
                 }
               </td>
             </tr>
@@ -159,6 +251,7 @@
           </ng-template>
         </p-table>
       </div>
+
     </div>
   }
 </div>

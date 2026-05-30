@@ -1,0 +1,328 @@
+<div class="landing">
+
+  <!-- ── Navbar ──────────────────────────────────────────────────────── -->
+  <nav class="ln-nav">
+    <div class="ln-nav__brand">
+      <i class="pi pi-circle-fill"></i>
+      <span>NexusPM</span>
+      <span class="ln-nav__badge">Enterprise</span>
+    </div>
+    <div class="ln-nav__actions">
+      <a routerLink="/auth/login" class="ln-nav__link">Sign In</a>
+      <a routerLink="/auth/login" class="ln-btn ln-btn--primary ln-btn--sm">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────────────────────── -->
+  <section class="ln-hero">
+    <div class="ln-blob ln-blob--1"></div>
+    <div class="ln-blob ln-blob--2"></div>
+    <div class="ln-blob ln-blob--3"></div>
+
+    <div class="ln-hero__inner">
+      <!-- Left: copy -->
+      <div class="ln-hero__copy">
+        <span class="ln-eyebrow">Enterprise Project Intelligence</span>
+
+        <h1 class="ln-hero__title">
+          Ship projects<br>
+          <span class="ln-hero__gradient">at scale, on time</span>
+        </h1>
+
+        <p class="ln-hero__sub">
+          NexusPM unifies your teams, projects, and deliverables in one
+          powerful platform built for modern engineering organizations.
+        </p>
+
+        <div class="ln-hero__actions">
+          <a routerLink="/auth/login" class="ln-btn ln-btn--primary">
+            Start Free Trial
+            <i class="pi pi-arrow-right"></i>
+          </a>
+          <a routerLink="/auth/login" class="ln-btn ln-btn--outline">
+            Sign In
+          </a>
+        </div>
+
+        <div class="ln-hero__trust">
+          <span><i class="pi pi-shield"></i> SOC 2 Ready</span>
+          <span><i class="pi pi-lock"></i> RBAC Security</span>
+          <span><i class="pi pi-server"></i> 99.9% Uptime</span>
+        </div>
+      </div>
+
+      <!-- Right: mock dashboard window -->
+      <div class="ln-hero__visual">
+        <div class="ln-mock">
+          <!-- Browser chrome -->
+          <div class="ln-mock__chrome">
+            <div class="ln-mock__dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="ln-mock__url">app.nexuspm.io/dashboard</div>
+          </div>
+
+          <!-- Mock content -->
+          <div class="ln-mock__body">
+            <!-- KPI row -->
+            <div class="ln-mock__kpis">
+              <div class="ln-mock__kpi ln-mock__kpi--blue">
+                <div class="ln-mock__kpi-val">24</div>
+                <div class="ln-mock__kpi-lbl">Projects</div>
+              </div>
+              <div class="ln-mock__kpi ln-mock__kpi--violet">
+                <div class="ln-mock__kpi-val">147</div>
+                <div class="ln-mock__kpi-lbl">Tasks</div>
+              </div>
+              <div class="ln-mock__kpi ln-mock__kpi--teal">
+                <div class="ln-mock__kpi-val">12</div>
+                <div class="ln-mock__kpi-lbl">Members</div>
+              </div>
+              <div class="ln-mock__kpi ln-mock__kpi--green">
+                <div class="ln-mock__kpi-val">73%</div>
+                <div class="ln-mock__kpi-lbl">Done</div>
+              </div>
+            </div>
+
+            <!-- Chart skeleton -->
+            <div class="ln-mock__charts">
+              <div class="ln-mock__chart">
+                <div class="ln-mock__chart-title">Task Pipeline</div>
+                <div class="ln-mock__bars">
+                  <div class="ln-mock__bar" style="--h:55%;--c:#10b981"></div>
+                  <div class="ln-mock__bar" style="--h:30%;--c:#f59e0b"></div>
+                  <div class="ln-mock__bar" style="--h:75%;--c:#3b82f6"></div>
+                  <div class="ln-mock__bar" style="--h:45%;--c:#818cf8"></div>
+                  <div class="ln-mock__bar" style="--h:20%;--c:#94a3b8"></div>
+                </div>
+              </div>
+              <div class="ln-mock__chart">
+                <div class="ln-mock__chart-title">Team Workload</div>
+                <div class="ln-mock__hbars">
+                  <div class="ln-mock__hbar"><span>Priya</span><div class="ln-mock__hbar-fill" style="width:70%;background:#3b82f6"></div></div>
+                  <div class="ln-mock__hbar"><span>Luca</span><div class="ln-mock__hbar-fill" style="width:45%;background:#8b5cf6"></div></div>
+                  <div class="ln-mock__hbar"><span>Nina</span><div class="ln-mock__hbar-fill" style="width:85%;background:#10b981"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Project list -->
+            <div class="ln-mock__projects">
+              <div class="ln-mock__proj">
+                <div class="ln-mock__proj-dot" style="background:#3b82f6"></div>
+                <div class="ln-mock__proj-name">Platform Migration Q3</div>
+                <div class="ln-mock__proj-prog">
+                  <div class="ln-mock__proj-bar"><div style="width:42%;background:#3b82f6"></div></div>
+                  <span>42%</span>
+                </div>
+              </div>
+              <div class="ln-mock__proj">
+                <div class="ln-mock__proj-dot" style="background:#8b5cf6"></div>
+                <div class="ln-mock__proj-name">Design System v2</div>
+                <div class="ln-mock__proj-prog">
+                  <div class="ln-mock__proj-bar"><div style="width:68%;background:#10b981"></div></div>
+                  <span>68%</span>
+                </div>
+              </div>
+              <div class="ln-mock__proj">
+                <div class="ln-mock__proj-dot" style="background:#10b981"></div>
+                <div class="ln-mock__proj-name">Customer Portal</div>
+                <div class="ln-mock__proj-prog">
+                  <div class="ln-mock__proj-bar"><div style="width:8%;background:#f59e0b"></div></div>
+                  <span>8%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating accent cards -->
+        <div class="ln-accent-card ln-accent-card--1">
+          <i class="pi pi-check-circle"></i>
+          <div>
+            <strong>Sprint complete</strong>
+            <span>14 tasks shipped</span>
+          </div>
+        </div>
+
+        <div class="ln-accent-card ln-accent-card--2">
+          <i class="pi pi-chart-line"></i>
+          <div>
+            <strong>+23% velocity</strong>
+            <span>vs last sprint</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Metrics strip ───────────────────────────────────────────────── -->
+  <div class="ln-metrics reveal">
+    <div class="ln-metrics__item">
+      <strong>500+</strong>
+      <span>engineering teams ship with NexusPM</span>
+    </div>
+    <div class="ln-metrics__sep"></div>
+    <div class="ln-metrics__item">
+      <strong>50k+</strong>
+      <span>projects delivered on time</span>
+    </div>
+    <div class="ln-metrics__sep"></div>
+    <div class="ln-metrics__item">
+      <strong>99.9%</strong>
+      <span>uptime, month after month</span>
+    </div>
+    <div class="ln-metrics__sep"></div>
+    <div class="ln-metrics__item">
+      <strong>4.9 / 5</strong>
+      <span>average rating from engineering leads</span>
+    </div>
+  </div>
+
+  <!-- ── Features ────────────────────────────────────────────────────── -->
+  <section id="features" class="ln-features">
+    <div class="ln-features__head reveal">
+      <span class="ln-eyebrow">How it works</span>
+      <h2>Built for teams that actually<br>care about shipping</h2>
+      <p>Most PM tools slow you down. NexusPM gets out of the way and shows you what matters.</p>
+    </div>
+
+    <!-- Two hero feature cards -->
+    <div class="ln-feats-hero reveal">
+      @for (f of featuresTop; track f.title; let i = $index) {
+        <div class="ln-feat-hero">
+          <div class="ln-feat-hero__header">
+            <div class="ln-feat-hero__icon" [style.background]="f.bg" [style.color]="f.color">
+              <i [class]="f.icon"></i>
+            </div>
+            <span class="ln-feat-hero__category">{{ f.category }}</span>
+          </div>
+          <h3 class="ln-feat-hero__title">{{ f.title }}</h3>
+          <p class="ln-feat-hero__desc">{{ f.desc }}</p>
+          <div class="ln-feat-hero__metric" [style.color]="f.color">
+            <i class="pi pi-arrow-up-right"></i>
+            {{ f.metric }}
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Four supporting features -->
+    <div class="ln-feats-grid">
+      @for (f of featuresBottom; track f.title; let i = $index) {
+        <div class="ln-feat-sm reveal" [style.transition-delay]="(i * 0.08) + 's'">
+          <div class="ln-feat-sm__icon" [style.background]="f.bg" [style.color]="f.color">
+            <i [class]="f.icon"></i>
+          </div>
+          <h4 class="ln-feat-sm__title">{{ f.title }}</h4>
+          <p class="ln-feat-sm__desc">{{ f.desc }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ── Social proof ─────────────────────────────────────────────────── -->
+  <section class="ln-proof">
+    <div class="ln-proof__head reveal">
+      <span class="ln-eyebrow">From the field</span>
+      <h2>What engineering leaders say</h2>
+    </div>
+
+    <div class="ln-proof__grid">
+      @for (t of testimonials; track t.name; let i = $index) {
+        <div class="ln-testimonial reveal" [style.transition-delay]="(i * 0.1) + 's'">
+          <div class="ln-testimonial__stars">
+            @for (_ of [1,2,3,4,5]; track $index) { <i class="pi pi-star-fill"></i> }
+          </div>
+          <p class="ln-testimonial__quote">"{{ t.quote }}"</p>
+          <div class="ln-testimonial__author">
+            <div class="ln-testimonial__avatar">{{ t.initials }}</div>
+            <div>
+              <strong>{{ t.name }}</strong>
+              <span>{{ t.role }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ── CTA ─────────────────────────────────────────────────────────── -->
+  <section class="ln-cta">
+    <div class="ln-cta__glow"></div>
+    <div class="ln-cta__content reveal">
+      <span class="ln-eyebrow ln-eyebrow--light">Start today</span>
+      <h2>Less chaos.<br>More shipped.</h2>
+      <p>
+        Set up takes five minutes. No data migration.<br>
+        No sales call required. Cancel whenever.
+      </p>
+      <div class="ln-cta__actions">
+        <a routerLink="/auth/login" class="ln-btn ln-btn--white">
+          Get started free
+          <i class="pi pi-arrow-right"></i>
+        </a>
+        <a routerLink="/auth/login" class="ln-btn ln-btn--ghost-light">
+          Sign in
+        </a>
+      </div>
+      <p class="ln-cta__note">No credit card required · SOC 2 ready · 99.9% uptime SLA</p>
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────── -->
+  <footer class="ln-footer">
+    <div class="ln-footer__top">
+
+      <div class="ln-footer__brand-col">
+        <div class="ln-footer__logo">
+          <i class="pi pi-circle-fill"></i>
+          <span>NexusPM</span>
+        </div>
+        <p>Project management built for engineering teams that care about quality and cadence.</p>
+        <span class="ln-footer__badge">Enterprise Edition</span>
+      </div>
+
+      <div class="ln-footer__links-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a routerLink="/auth/login">Dashboard</a></li>
+          <li><a routerLink="/auth/login">Projects</a></li>
+          <li><a routerLink="/auth/login">Task Board</a></li>
+          <li><a routerLink="/auth/login">Team</a></li>
+        </ul>
+      </div>
+
+      <div class="ln-footer__links-col">
+        <h5>Resources</h5>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+
+      <div class="ln-footer__links-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="ln-footer__bottom">
+      <span>© {{ year }} NexusPM Inc. All rights reserved.</span>
+      <div class="ln-footer__legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Security</a>
+      </div>
+    </div>
+  </footer>
+
+</div>

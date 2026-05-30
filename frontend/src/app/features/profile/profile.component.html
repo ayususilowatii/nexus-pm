@@ -1,0 +1,160 @@
+<div class="profile">
+
+  <div class="page-header">
+    <div>
+      <h1>Profile</h1>
+      <p>Manage your personal information and account security.</p>
+    </div>
+  </div>
+
+  <div class="profile__layout">
+
+    <!-- ── Left: identity card ───────────────────────────────────────── -->
+    <aside class="profile__card id-card">
+      <div class="id-card__avatar">{{ initials }}</div>
+      <div class="id-card__name">
+        {{ user()?.firstName }} {{ user()?.lastName }}
+      </div>
+      <div class="id-card__email">{{ user()?.email }}</div>
+
+      <div class="id-card__badge">{{ roleLabel }}</div>
+
+      <div class="id-card__meta">
+        <div class="id-card__row">
+          <i class="pi pi-building"></i>
+          <span>{{ user()?.department || 'No department set' }}</span>
+        </div>
+        <div class="id-card__row">
+          <i class="pi pi-phone"></i>
+          <span>{{ user()?.phone || 'No phone set' }}</span>
+        </div>
+        <div class="id-card__row">
+          <i class="pi pi-calendar"></i>
+          <span>Joined {{ user()?.createdAt | date:'MMM yyyy' }}</span>
+        </div>
+        <div class="id-card__row">
+          <i class="pi pi-circle-fill"
+             [style.color]="user()?.isActive ? '#10b981' : '#ef4444'"
+             style="font-size:8px"></i>
+          <span>{{ user()?.isActive ? 'Active account' : 'Inactive' }}</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Right: edit forms ─────────────────────────────────────────── -->
+    <div class="profile__forms">
+
+      <!-- Personal info -->
+      <div class="section-card profile__section">
+        <div class="profile__section-head">
+          <div>
+            <h3>Personal Information</h3>
+            <p>Update your name and contact details.</p>
+          </div>
+        </div>
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="profile__grid">
+
+            <div class="profile__field">
+              <label>First Name</label>
+              <input pInputText formControlName="firstName" placeholder="First name" class="w-full" />
+              @if (f('firstName').invalid && f('firstName').touched) {
+                <small class="profile__error">First name is required.</small>
+              }
+            </div>
+
+            <div class="profile__field">
+              <label>Last Name</label>
+              <input pInputText formControlName="lastName" placeholder="Last name" class="w-full" />
+              @if (f('lastName').invalid && f('lastName').touched) {
+                <small class="profile__error">Last name is required.</small>
+              }
+            </div>
+
+            <div class="profile__field">
+              <label>Email Address</label>
+              <input pInputText [value]="user()?.email ?? ''" [disabled]="true" class="w-full" />
+              <small class="profile__hint">Email cannot be changed.</small>
+            </div>
+
+            <div class="profile__field">
+              <label>Role</label>
+              <input pInputText [value]="roleLabel" [disabled]="true" class="w-full" />
+              <small class="profile__hint">Role is managed by an Admin.</small>
+            </div>
+
+            <div class="profile__field">
+              <label>Department</label>
+              <input pInputText formControlName="department" placeholder="e.g. Engineering" class="w-full" />
+            </div>
+
+            <div class="profile__field">
+              <label>Phone</label>
+              <input pInputText formControlName="phone" placeholder="e.g. +1 555-0100" class="w-full" />
+            </div>
+
+          </div>
+
+          <div class="profile__actions">
+            <button pButton type="submit" label="Save Changes" icon="pi pi-check"
+              [loading]="savingProfile()" class="p-button-sm"></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Change password -->
+      <div class="section-card profile__section">
+        <div class="profile__section-head">
+          <div>
+            <h3>Change Password</h3>
+            <p>Use a strong password of at least 8 characters.</p>
+          </div>
+          <i class="pi pi-lock profile__section-icon"></i>
+        </div>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+          <div class="profile__grid profile__grid--single">
+
+            <div class="profile__field">
+              <label>Current Password</label>
+              <p-password formControlName="currentPassword" [feedback]="false"
+                [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"
+                placeholder="Current password" />
+              @if (p('currentPassword').invalid && p('currentPassword').touched) {
+                <small class="profile__error">Enter your current password.</small>
+              }
+            </div>
+
+            <div class="profile__field">
+              <label>New Password</label>
+              <p-password formControlName="newPassword" [feedback]="true"
+                [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"
+                placeholder="Min 8 characters" />
+              @if (p('newPassword').invalid && p('newPassword').touched) {
+                <small class="profile__error">Must be at least 8 characters.</small>
+              }
+            </div>
+
+            <div class="profile__field">
+              <label>Confirm New Password</label>
+              <p-password formControlName="confirmPassword" [feedback]="false"
+                [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"
+                placeholder="Repeat new password" />
+              @if (passwordForm.hasError('mismatch') && p('confirmPassword').touched) {
+                <small class="profile__error">Passwords do not match.</small>
+              }
+            </div>
+
+          </div>
+
+          <div class="profile__actions">
+            <button pButton type="submit" label="Update Password" icon="pi pi-shield"
+              [loading]="savingPassword()" class="p-button-sm p-button-outlined"></button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

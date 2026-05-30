@@ -1,258 +1,190 @@
-// Global styles — NexusPM Enterprise Theme
+// ── CSS Variables ─────────────────────────────────────────────────────
 :root {
-  --brand-primary: #3b82f6;
+  --brand-primary:      #3b82f6;
   --brand-primary-dark: #2563eb;
-  --sidebar-bg: #0f172a;
-  --sidebar-width: 260px;
-  --topbar-height: 64px;
-  --surface-card: #1e293b;
-  --surface-ground: #0f172a;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --border-color: #334155;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --info: #3b82f6;
+  --sidebar-bg:         #ffffff;
+  --sidebar-width:      260px;
+  --topbar-height:      64px;
+  --surface-card:       #ffffff;
+  --surface-ground:     #f8fafc;
+  --text-primary:       #0f172a;
+  --text-secondary:     #64748b;
+  --border-color:       #e2e8f0;
+  --success:            #10b981;
+  --warning:            #f59e0b;
+  --danger:             #ef4444;
+  --info:               #3b82f6;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body {
+html, body {
   height: 100%;
-  margin: 0;
-  padding: 0;
+  margin: 0; padding: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 14px;
-  background-color: var(--surface-ground);
+  background: var(--surface-ground);
   color: var(--text-primary);
 }
 
-// Scrollbar
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 3px;
-}
+// ── Scrollbar ─────────────────────────────────────────────────────────
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; &:hover { background: #94a3b8; } }
 
-// Typography utilities
-.text-muted {
-  color: var(--text-secondary) !important;
-}
-
+// ── Typography utilities ──────────────────────────────────────────────
+.text-muted   { color: var(--text-secondary) !important; }
 .text-success { color: var(--success) !important; }
 .text-warning { color: var(--warning) !important; }
 .text-danger  { color: var(--danger)  !important; }
 .text-info    { color: var(--info)    !important; }
 
-// Status badge pills
+// ── Status badges ─────────────────────────────────────────────────────
 .status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.4px; text-transform: uppercase;
 
-  &--planning    { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-  &--in-progress { background: rgba(59, 130, 246, 0.15);  color: #60a5fa; }
-  &--on-hold     { background: rgba(245, 158, 11, 0.15);  color: #fbbf24; }
-  &--completed   { background: rgba(16, 185, 129, 0.15);  color: #34d399; }
-  &--cancelled   { background: rgba(239, 68, 68, 0.15);   color: #f87171; }
-  &--backlog     { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-  &--todo        { background: rgba(99, 102, 241, 0.15);  color: #a5b4fc; }
-  &--in-review   { background: rgba(245, 158, 11, 0.15);  color: #fbbf24; }
-  &--done        { background: rgba(16, 185, 129, 0.15);  color: #34d399; }
+  &--planning    { background: rgba(100,116,139,.1); color: #64748b; }
+  &--in-progress { background: rgba(59,130,246,.1);  color: #2563eb; }
+  &--on-hold     { background: rgba(245,158,11,.1);  color: #d97706; }
+  &--completed   { background: rgba(16,185,129,.1);  color: #059669; }
+  &--cancelled   { background: rgba(239,68,68,.1);   color: #dc2626; }
+  &--backlog     { background: rgba(100,116,139,.1); color: #64748b; }
+  &--todo        { background: rgba(99,102,241,.1);  color: #4f46e5; }
+  &--in-review   { background: rgba(245,158,11,.1);  color: #d97706; }
+  &--done        { background: rgba(16,185,129,.1);  color: #059669; }
 }
 
-// Priority badge
+// ── Priority badges ───────────────────────────────────────────────────
 .priority-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
 
-  &--low      { background: rgba(16, 185, 129, 0.1);  color: #34d399; }
-  &--medium   { background: rgba(59, 130, 246, 0.1);   color: #60a5fa; }
-  &--high     { background: rgba(245, 158, 11, 0.1);   color: #fbbf24; }
-  &--critical { background: rgba(239, 68, 68, 0.1);    color: #f87171; }
+  &--low      { background: rgba(16,185,129,.1);  color: #059669; }
+  &--medium   { background: rgba(59,130,246,.1);  color: #2563eb; }
+  &--high     { background: rgba(245,158,11,.1);  color: #d97706; }
+  &--critical { background: rgba(239,68,68,.1);   color: #dc2626; }
 }
 
-// PrimeNG overrides
-.p-datatable .p-datatable-thead > tr > th {
-  background: #1e293b;
-  color: #94a3b8;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--border-color) !important;
-  border-top: none !important;
-}
-
-.p-datatable .p-datatable-tbody > tr {
-  background: transparent;
-  border-bottom: 1px solid #1e293b;
-  transition: background 0.15s;
-
-  &:hover {
-    background: rgba(59, 130, 246, 0.05) !important;
-    cursor: pointer;
-  }
-}
-
-.p-card {
-  background: var(--surface-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-}
-
-.p-card .p-card-title {
-  font-size: 15px !important;
-  font-weight: 600 !important;
-}
-
-.p-inputtext {
-  background: #0f172a !important;
-  border-color: var(--border-color) !important;
-  color: var(--text-primary) !important;
-
-  &:focus {
-    border-color: var(--brand-primary) !important;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
-  }
-}
-
-.p-button {
-  font-weight: 500;
-}
-
-.p-dialog {
-  background: var(--surface-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-}
-
-.p-dialog .p-dialog-header {
-  background: var(--surface-card) !important;
-  border-bottom: 1px solid var(--border-color) !important;
-  padding: 1.25rem 1.5rem !important;
-}
-
-.p-dialog .p-dialog-content {
-  background: var(--surface-card) !important;
-  padding: 1.5rem !important;
-}
-
-.p-dialog .p-dialog-footer {
-  background: var(--surface-card) !important;
-  border-top: 1px solid var(--border-color) !important;
-  padding: 1rem 1.5rem !important;
-}
-
-.p-tag {
-  font-size: 11px !important;
-  font-weight: 600 !important;
-}
-
-.p-progressbar {
-  background: #1e293b !important;
-  border-radius: 4px !important;
-  height: 6px !important;
-
-  .p-progressbar-value {
-    border-radius: 4px !important;
-  }
-}
-
-// Page layout helpers
+// ── Layout helpers ────────────────────────────────────────────────────
 .page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-
-  h1 {
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0;
-    color: var(--text-primary);
-  }
-
-  p {
-    margin: 4px 0 0;
-    color: var(--text-secondary);
-    font-size: 13px;
-  }
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 1.5rem;
+  h1 { font-size: 22px; font-weight: 700; margin: 0; color: var(--text-primary); }
+  p  { margin: 4px 0 0; color: var(--text-secondary); font-size: 13px; }
 }
 
 .section-card {
-  background: var(--surface-card);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
 }
 
-// Kanban columns
+// ── PrimeNG targeted overrides ────────────────────────────────────────
+// Table
+.p-datatable .p-datatable-thead > tr > th {
+  background: #f8fafc !important;
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.6px !important;
+  text-transform: uppercase !important;
+  border-color: var(--border-color) !important;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: #f1f5f9 !important;
+  color: var(--text-primary) !important;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover > td {
+  background: #f8fafc !important;
+}
+
+// Table caption (search bar area)
+.p-datatable .p-datatable-header {
+  background: #ffffff !important;
+  border-color: var(--border-color) !important;
+}
+
+// Search input icon color
+.p-input-icon-left > .pi,
+.p-input-icon-right > .pi {
+  color: #94a3b8 !important;
+}
+
+// Progress bar
+.p-progressbar {
+  background: #f1f5f9 !important;
+  border-radius: 4px !important;
+  height: 6px !important;
+  .p-progressbar-value { border-radius: 4px !important; }
+}
+
+// Tab view
+.p-tabview .p-tabview-nav {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-color) !important;
+
+  li .p-tabview-nav-link {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    color: #64748b !important;
+    font-weight: 500 !important;
+  }
+
+  li.p-highlight .p-tabview-nav-link {
+    color: var(--brand-primary) !important;
+    border-bottom-color: var(--brand-primary) !important;
+    font-weight: 600 !important;
+  }
+}
+
+.p-tabview .p-tabview-panels { background: transparent !important; padding: 1rem 0 0 !important; }
+
+// Paginator
+.p-paginator { background: transparent !important; border: none !important; padding: 12px 0 0 !important; }
+
+// Skeleton
+.p-skeleton { background-color: #e2e8f0 !important; }
+
+// Buttons
+.p-button { border-radius: 8px !important; }
+
+// Confirm dialog
+.p-dialog-mask .p-confirmdialog { border-radius: 14px !important; }
+
+// ── Kanban ────────────────────────────────────────────────────────────
 .kanban-column {
-  background: #1e293b;
+  background: #f8fafc;
   border-radius: 10px;
   border: 1px solid var(--border-color);
-  min-height: 500px;
-  flex: 1;
-  min-width: 220px;
+  min-height: 500px; flex: 1; min-width: 220px;
 
   .kanban-column__header {
     padding: 12px 16px;
     border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #94a3b8;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: #64748b;
   }
 
-  .kanban-column__body {
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .kanban-column__body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 }
 
 .kanban-card {
-  background: #0f172a;
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px;
-  cursor: grab;
+  border-radius: 8px; padding: 12px; cursor: grab;
   transition: box-shadow 0.2s, border-color 0.2s;
 
-  &:hover {
-    border-color: var(--brand-primary);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-  }
-
-  &:active {
-    cursor: grabbing;
-  }
+  &:hover { border-color: var(--brand-primary); box-shadow: 0 4px 12px rgba(59,130,246,.1); }
+  &:active { cursor: grabbing; }
 }

@@ -20,13 +20,14 @@
       [globalFilterFields]="['title', 'status', 'priority', 'type']"
       styleClass="p-datatable-sm"
       dataKey="id"
+      #dt
     >
       <ng-template pTemplate="caption">
         <div class="flex gap-2 align-items-center">
           <span class="p-input-icon-left" style="flex:1">
             <i class="pi pi-search"></i>
             <input pInputText placeholder="Search tasks…" [(ngModel)]="globalFilter"
-              (input)="dt.filterGlobal(globalFilter, 'contains')" #dt style="width:100%" />
+              (input)="dt.filterGlobal($any($event.target).value, 'contains')" style="width:100%" />
           </span>
         </div>
       </ng-template>

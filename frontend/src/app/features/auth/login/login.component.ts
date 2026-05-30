@@ -53,7 +53,7 @@ export class LoginComponent {
 
   readonly form = this.fb.group({
     email: ['admin@nexuspm.io', [Validators.required, Validators.email]],
-    password: ['Admin@12345', [Validators.required, Validators.minLength(6)]],
+    password: ['password123', [Validators.required, Validators.minLength(6)]],
   });
 
   submit() {
@@ -66,7 +66,10 @@ export class LoginComponent {
     this.error.set('');
 
     this.auth.login(this.form.value as any).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      next: () => {
+        this.loading.set(false);
+        this.router.navigate(['/dashboard']);
+      },
       error: (err) => {
         this.error.set(
           err.error?.error?.message ?? 'Invalid credentials. Please try again.',

@@ -36,6 +36,19 @@ export class UserService {
       .pipe(map((r) => r.data));
   }
 
+  changePassword(id: string, currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/${id}/change-password`, { currentPassword, newPassword });
+  }
+
+  create(payload: {
+    email: string; firstName: string; lastName: string; password: string;
+    role?: string; contractType?: string; department?: string; phone?: string;
+  }): Observable<User> {
+    return this.http
+      .post<ApiResponse<User>>(this.api, payload)
+      .pipe(map((r) => r.data));
+  }
+
   deactivate(id: string): Observable<User> {
     return this.http
       .delete<ApiResponse<User>>(`${this.api}/${id}`)

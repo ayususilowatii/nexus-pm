@@ -1,0 +1,254 @@
+// ── Summary stats ─────────────────────────────────────────────────────
+.team-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.team-stat {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  min-width: 100px;
+
+  &__val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    line-height: 1;
+
+    &--green { color: #10b981; }
+  }
+
+  &__lbl {
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+}
+
+// ── Toolbar ───────────────────────────────────────────────────────────
+.team-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+
+  &__search {
+    flex-shrink: 0;
+    input { width: 260px; }
+    @media (max-width: 640px) { flex: 1; input { width: 100%; } }
+  }
+
+  &__divider {
+    width: 1px; height: 20px;
+    background: #e2e8f0; margin: 0 4px; flex-shrink: 0;
+    @media (max-width: 640px) { display: none; }
+  }
+}
+
+// ── Role chips ────────────────────────────────────────────────────────
+.role-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid #e2e8f0; background: #ffffff;
+  color: #64748b; font-size: 12px; cursor: pointer;
+  transition: all 0.15s;
+
+  strong { color: #1e293b; font-weight: 600; }
+  &:hover { border-color: #94a3b8; background: #f8fafc; }
+
+  &--active {
+    border-color: #3b82f6 !important;
+    background: rgba(59,130,246,.06) !important;
+    color: #2563eb !important;
+    strong { color: #2563eb; }
+  }
+
+  &__dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    &--admin     { background: #ef4444; }
+    &--manager   { background: #3b82f6; }
+    &--developer { background: #10b981; }
+  }
+}
+
+// ── Card grid ─────────────────────────────────────────────────────────
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+
+  @media (max-width: 1200px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 860px)  { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 540px)  { grid-template-columns: 1fr; }
+}
+
+// ── Member card ───────────────────────────────────────────────────────
+.member-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+
+  &:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 20px rgba(0,0,0,.07);
+    transform: translateY(-2px);
+    .member-card__deactivate { opacity: 1; }
+  }
+
+  &--inactive {
+    opacity: 0.6;
+    background: #f8fafc;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &__avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #fff;
+    text-transform: uppercase; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+
+  &__deactivate {
+    opacity: 0;
+    transition: opacity 0.15s;
+    margin-top: -4px; margin-right: -8px;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.3;
+  }
+
+  &__email {
+    font-size: 12px;
+    color: #94a3b8;
+    word-break: break-all;
+    margin-bottom: 4px;
+  }
+
+  &__badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  &__meta-row {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: #64748b;
+
+    i { font-size: 12px; color: #94a3b8; width: 14px; flex-shrink: 0; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+}
+
+// ── Role badge ────────────────────────────────────────────────────────
+.role-badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.4px;
+
+  &--admin     { background: rgba(239,68,68,.1);  color: #dc2626; }
+  &--manager   { background: rgba(59,130,246,.1); color: #2563eb; }
+  &--developer { background: rgba(16,185,129,.1); color: #059669; }
+}
+
+// ── Contract type badge ───────────────────────────────────────────────
+.contract-badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.4px;
+
+  &--organic  { background: rgba(16,185,129,.1);  color: #059669; }
+  &--contract { background: rgba(245,158,11,.1);  color: #d97706; }
+}
+
+// ── Add Member form ───────────────────────────────────────────────────
+.add-member-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 8px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    input.p-inputtext,
+    .p-password,
+    .p-dropdown {
+      width: 100%;
+    }
+  }
+}
+
+.req { color: #ef4444; }
+
+.form-error {
+  color: #ef4444;
+  font-size: 11px;
+  margin-top: -2px;
+}
+
+// ── Empty state ───────────────────────────────────────────────────────
+.team-empty {
+  text-align: center; padding: 4rem 2rem; color: #94a3b8;
+  i { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+  p { font-size: 14px; margin: 0 0 12px; }
+}

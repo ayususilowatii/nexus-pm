@@ -2,7 +2,9 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcryptjs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
@@ -42,6 +44,14 @@ export class UsersService {
     const user = await this.findById(id);
     Object.assign(user, dto);
     return this.userRepo.save(user);
+  }
+
+  async changePassword(id: string, currentPassword: string, newPassword: string): Promise<void> {
+    const user = await this.findById(id);
+    const valid = await bcrypt.compare(currentPassword, user.password);
+    if (!valid) throw new BadRequestException('Current password is incorrect');
+    user.password = await bcrypt.hash(newPassword, 12);
+    await this.userRepo.save(user);
   }
 
   async deactivate(id: string): Promise<User> {
